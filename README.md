@@ -1,3 +1,7 @@
+*везде проверить чтоб не было any
+*переписать login компонент, чтоб было как в форме регистрации и c CVA
+\*поотписываться везде где subscribe
+
 # CityInfoApp
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.5.

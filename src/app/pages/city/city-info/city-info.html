@@ -1,0 +1,21 @@
+<h2>{{ cityName }}</h2>
+
+@if(currentWeather()) {
+<div>
+  <p>Temperature: {{ currentWeather()?.main?.temp }}°</p>
+  <p>Wind: {{ currentWeather()?.wind?.speed }}</p>
+</div>
+}
+
+<h3>Forecast</h3>
+<ul>
+  @for(item of forecast(); track $index) {
+  {{
+    item.dt_txt
+  }}
+  -
+  {{
+    item.main.temp
+  }}
+  }
+</ul>

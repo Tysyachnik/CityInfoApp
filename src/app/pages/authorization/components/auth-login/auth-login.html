@@ -1,0 +1,15 @@
+<h2>Login</h2>
+
+<form (ngSubmit)="submitLogin()">
+  <app-input-control formControlName="email" label="Email"></app-input-control>
+  <app-input-control formControlName="password" label="Password"></app-input-control>
+</form>
+
+<p>
+  Do you have no account?
+  <a routerLink="/auth/register"></a>
+</p>
+
+@if(errorLogin()) {
+<p>Invalid login data</p>
+}

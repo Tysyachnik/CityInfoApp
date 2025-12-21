@@ -1,0 +1,16 @@
+<h2>Registration</h2>
+
+<form (ngSubmit)="submitRegistration()">
+  <app-input-control formControlName="email" label="Email"></app-input-control>
+  <app-input-control formControlName="password" label="Password"></app-input-control>
+  <button type="submitRegistration">Register</button>
+</form>
+
+<p>
+  Already have an account?
+  <a routerLink="/auth/login"></a>
+</p>
+
+@if(errorRegistr()) {
+<p>User already exist</p>
+}

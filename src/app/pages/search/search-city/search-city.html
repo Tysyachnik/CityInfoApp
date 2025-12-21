@@ -1,0 +1,9 @@
+<h2>Search city</h2>
+
+<input placeholder="Enter city" (input)="searchCity($any($event.target).value)" />
+
+<ul>
+  @for(city of searchResults(); track $index) {
+  <li (click)="openCity(city)">{{ city.name }}, {{ city.country }}</li>
+  }
+</ul>
