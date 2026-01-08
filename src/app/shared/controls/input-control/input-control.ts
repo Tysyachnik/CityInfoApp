@@ -46,6 +46,7 @@ export class InputControl extends BaseControl<string> implements OnInit {
   ngOnInit() {
     const control = this.ngControl?.control;
     if (!control) return;
+    if (!this.ngControl) return;
 
     this.required.set(hasRequiredValidator(control));
 

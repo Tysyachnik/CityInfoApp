@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { InputControl } from '../../../../shared/controls/input-control/input-control';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-auth-registration',
   standalone: true,
-  imports: [InputControl],
+  imports: [InputControl, ReactiveFormsModule, TranslatePipe, RouterLink],
   templateUrl: './auth-registration.html',
   styleUrl: './auth-registration.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +25,7 @@ export class AuthRegistration {
 
   submitRegistration() {
     const { email, password } = this.registrUserData.value;
-    const successRegistr = this.auth.login(email!, password!);
+    const successRegistr = this.auth.register(email!, password!);
     this.errorRegistr.set(!successRegistr);
 
     if (successRegistr) this.router.navigate(['/search']);

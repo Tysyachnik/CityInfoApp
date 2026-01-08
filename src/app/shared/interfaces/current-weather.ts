@@ -1,7 +1,10 @@
 export interface CurrentWeather {
   temperature: number;
-  feels_like: number;
+  pressure: number;
   humidity: number;
-  wind_speed: number;
+  windSpeed: number;
+  description: string;
   icon: string;
+  country: string;
+  main: string;
 }

@@ -1,0 +1,12 @@
+@if(data().length) {
+<ngx-charts-line-chart
+  [results]="data()"
+  [xAxis]="true"
+  [yAxis]="true"
+  [legend]="false"
+  [autoScale]="true"
+  [timeline]="true"
+  [yAxisLabel]="yAxisLabel()"
+  [yAxisTickFormatting]="yAxisTickFormatting"
+></ngx-charts-line-chart>
+}

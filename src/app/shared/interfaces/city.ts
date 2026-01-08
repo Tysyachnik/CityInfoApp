@@ -3,4 +3,7 @@ export interface City {
   country: string;
   lat: number;
   lon: number;
+  region?: string;
+  population?: number;
+  distanceKm?: number;
 }

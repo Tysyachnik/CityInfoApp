@@ -1,0 +1,16 @@
+<h2>{{ 'historySearching.title' | translate }}</h2>
+
+<button (click)="clearHistory()">{{ 'historySearching.clearHistoryOfSearch' | translate }}</button>
+
+<ul>
+  @for(city of history(); track $index) {
+  <li (click)="openCity(city)">
+    {{ city.name }}, {{ city.country }}
+    <small>{{ city.timestamp | date : 'short' }}</small>
+  </li>
+  }
+</ul>
+
+@if(!history().length) {
+<p>{{ 'historySearching.noHistoryYet' | translate }}</p>
+}

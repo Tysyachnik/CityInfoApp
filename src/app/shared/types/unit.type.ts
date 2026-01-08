@@ -1,1 +1,1 @@
-export type Unit = 'metric' | 'imperial';
+export type TemperatureUnit = 'celsius' | 'fahrenheit';

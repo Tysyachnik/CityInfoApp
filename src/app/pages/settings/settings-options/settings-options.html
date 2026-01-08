@@ -1,0 +1,38 @@
+<div class="settings-container card">
+  <h2>{{ 'settings.title' | translate }}</h2>
+
+  <label class="field">
+    {{ 'settings.theme' | translate }}
+    <select #themeSelect (change)="changeTheme(themeSelect.value)">
+      <option value="light">{{ 'settings.themeLight' | translate }}</option>
+      <option value="dark">{{ 'settings.themeDark' | translate }}</option>
+    </select>
+  </label>
+
+  <label class="field">
+    {{ 'settings.units' | translate }}
+    <select [value]="settings.unit()" (change)="changeUnit($any($event.target).value)">
+      <option value="celsius">°C</option>
+      <option value="fahrenheit">°F</option>
+    </select>
+  </label>
+
+  <label class="field">
+    {{ 'settings.language' | translate }}
+    <select #languageSelect (change)="changeLanguage(languageSelect.value)">
+      <option value="ru">Ru</option>
+      <option value="en">Eng</option>
+    </select>
+  </label>
+
+  @if (settings.defaultCity()) {
+  <p (click)="openCity(settings.defaultCity())">
+    {{ 'settings.defaultCity' | translate }}: {{ settings.defaultCity()?.name }},
+    {{ settings.defaultCity()?.country }}
+  </p>
+
+  <button (click)="settings.clearDefaultCity()">
+    {{ 'settings.removeDefaultCity' | translate }}
+  </button>
+  }
+</div>

@@ -1,13 +1,26 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { InputControl } from '../../../../shared/controls/input-control/input-control';
-import { FormControl, FormGroup, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  Validators,
+  ɵInternalFormsSharedModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-auth-login',
   standalone: true,
-  imports: [InputControl, ɵInternalFormsSharedModule, RouterLink],
+  imports: [
+    InputControl,
+    ɵInternalFormsSharedModule,
+    RouterLink,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
   templateUrl: './auth-login.html',
   styleUrl: './auth-login.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

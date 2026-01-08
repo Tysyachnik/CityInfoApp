@@ -1,9 +1,29 @@
-<h2>Search city</h2>
+<h2>{{ 'search.title' | translate }}</h2>
 
-<input placeholder="Enter city" (input)="searchCity($any($event.target).value)" />
+<input
+  [placeholder]="'search.enterCity' | translate"
+  (input)="searchCity($any($event.target).value)"
+/>
+
+<div>
+  <h3>{{ 'search.filters' | translate }}</h3>
+  <input
+    [placeholder]="'search.country' | translate"
+    (input)="putCountryName($any($event.target).value)"
+  />
+  <input
+    [placeholder]="'search.region' | translate"
+    (input)="putState($any($event.target).value)"
+  />
+</div>
 
 <ul>
-  @for(city of searchResults(); track $index) {
-  <li (click)="openCity(city)">{{ city.name }}, {{ city.country }}</li>
+  @for(city of filteredCities(); track $index) {
+  <li (click)="openCity(city)">
+    {{ city.name }}, {{ city.country }}
+    @if(city.state) {
+    {{ city.state }}
+    }
+  </li>
   }
 </ul>

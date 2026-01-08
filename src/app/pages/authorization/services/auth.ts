@@ -19,7 +19,7 @@ export class AuthService {
     return true;
   }
 
-  loguot() {
+  logout() {
     this._currentUser.set(null);
     storage.setData('currentUser', null);
   }

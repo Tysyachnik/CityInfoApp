@@ -4,6 +4,6 @@ import { DailyForecast } from './daily-forecast';
 
 export interface CityWeather {
   city: City;
-  current: CurrentWeather;
+  current: CurrentWeather | null;
   forecast: DailyForecast[];
 }
