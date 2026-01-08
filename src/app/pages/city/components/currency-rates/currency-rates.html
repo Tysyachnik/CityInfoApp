@@ -1,0 +1,7 @@
+<p>Rates (base {{ countryCode() }}):</p>
+<ul>
+  @for(rate of filteredRates(); track $index) {
+  <li>{{ rate.code }}: {{ rate.value }}</li>
+
+  }
+</ul>

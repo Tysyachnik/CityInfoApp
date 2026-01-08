@@ -1,0 +1,38 @@
+<h2>{{ 'favorites.title' | translate }}</h2>
+
+<div class="sort-favs-buttons">
+  <button (click)="sortViewMode.set('default')">{{ 'favorites.defaultSort' | translate }}</button>
+  <button (click)="sortViewMode.set('sortByTemp')">
+    {{ 'favorites.temperatureSort' | translate }}
+  </button>
+  <button (click)="sortViewMode.set('groupByCountry')">
+    {{ 'favorites.groupeByCountry' | translate }}
+  </button>
+</div>
+
+@if(!listView()) {
+<p>{{ 'favorites.noFavoritesCities' | translate }}</p>
+} @if(listView().length) {
+<ul>
+  @for(city of listView(); track $index) {
+  <li>
+    <span (click)="openCity(city)">
+      {{ city.name }}, {{ city.country }} — {{ city.temperature }}°
+    </span>
+    <button (click)="removeFromFavs(city)">{{ 'favorites.delete' | translate }}</button>
+  </li>
+  }
+</ul>
+} @if(groupView().length ) { @for(group of groupView(); track $index) {
+<h3>{{ group.country }}</h3>
+<ul>
+  @for(city of group.cities; track $index) {
+  <li>
+    <span (click)="openCity(city)">
+      {{ city.name }}, {{ city.country }} — {{ city.temperature }}°
+    </span>
+    <button (click)="removeFromFavs(city)">{{ 'favorites.delete' | translate }}</button>
+  </li>
+  }
+</ul>
+} }

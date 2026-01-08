@@ -1,0 +1,16 @@
+<div class="nav card">
+  @if(!isAuthPage()) {
+  <nav class="nav">
+    @if(auth.currentUser()) {
+    <button (click)="logout()">{{ 'common.logout' | translate }}</button>
+    }
+    <div class="pages-router">
+      <a routerLink="/search">{{ 'common.search' | translate }}</a>
+      <a routerLink="/favorites">{{ 'common.favorites' | translate }}</a>
+      <a routerLink="/compare">{{ 'common.compare' | translate }}</a>
+      <a routerLink="/history">{{ 'common.history' | translate }}</a>
+      <a routerLink="/settings">{{ 'common.settings' | translate }}</a>
+    </div>
+  </nav>
+  }
+</div>

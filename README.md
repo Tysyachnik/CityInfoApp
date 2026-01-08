@@ -1,3 +1,5 @@
+\*везде проверить чтоб не было any \* если переходить из истории или избранных, ближайшие города не изменяются, под этот город, а остаются как в последнем поиске и выборе города \* проверить везде переводы
+
 # CityInfoApp
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.5.

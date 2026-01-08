@@ -1,0 +1,39 @@
+<h2>{{ 'comparison.title' | translate }}</h2>
+
+<button (click)="clearAll()" [disabled]="!comparisonCities.cities().length">
+  {{ 'comparison.clearAll' | translate }}
+</button>
+
+@if(!comparisonCities.cities().length) {
+<p>{{ 'comparison.noCitiesCompare' | translate }}</p>
+} @if(comparisonCities.cities().length > 0) {
+<h2>{{ 'comparison.chartComparison' | translate }}</h2>
+<button (click)="setMetric(CompareMetric.Temperature)">
+  🌡 {{ 'comparison.temperature' | translate }}
+</button>
+<button (click)="setMetric(CompareMetric.Humidity)">
+  💧 {{ 'comparison.humidity' | translate }}
+</button>
+<button (click)="setMetric(CompareMetric.Wind)">💨 {{ 'comparison.wind' | translate }}</button>
+<app-compare-charts />
+} @for (city of comparisonCities.cities(); track $index) {
+<div>
+  <h3>{{ city.city.name }}</h3>
+  <button (click)="removeFromComparison(city)">{{ 'comparison.remove' | translate }}</button>
+
+  <div class="forecast-grid">
+    @for (day of city.forecast; track $index) {
+    <div class="forecast-card">
+      <div class="forecast-date">
+        {{ day.date | date : 'EEE,dd' }}
+      </div>
+
+      <div class="forecast-temperature">
+        <span class="max-temp">{{ day.max_temperature }}°</span>
+        <span class="min-temp">{{ day.min_temperature }}°</span>
+      </div>
+    </div>
+    }
+  </div>
+</div>
+}

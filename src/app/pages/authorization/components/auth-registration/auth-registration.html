@@ -1,0 +1,24 @@
+<div class="auth-container card">
+  <h2>{{ 'registration.title' | translate }}</h2>
+
+  <form [formGroup]="registrUserData" (ngSubmit)="submitRegistration()">
+    <app-input-control
+      formControlName="email"
+      [label]="'registration.email' | translate"
+    ></app-input-control>
+    <app-input-control
+      formControlName="password"
+      [label]="'registration.password' | translate"
+    ></app-input-control>
+    <button type="submit" class="btn primary">{{ 'registration.title' | translate }}</button>
+  </form>
+
+  <p>
+    {{ 'registration.alreadyHaveAccount' | translate }}
+    <a routerLink="/auth/login">{{ 'registration.login' | translate }}</a>
+  </p>
+
+  @if(errorRegistr()) {
+  <p>{{ 'registration.userAlreadyExist' | translate }}</p>
+  }
+</div>

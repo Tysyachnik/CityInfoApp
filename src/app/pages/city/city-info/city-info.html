@@ -1,0 +1,99 @@
+<div class="city-info-container card" [ngClass]="weatherTheme()">
+  <h2>{{ cityName }}</h2>
+
+  <div class="actions">
+    <button class="btn" [disabled]="!city()" (click)="toggleToFavorites()">
+      {{ isFavorite() ? 'Remove from favorites' : 'Add to Favorites' }}
+    </button>
+    <button
+      class="btn btn-secondaty"
+      (click)="addToComparisonCities()"
+      [disabled]="comparisonCities.cities().length >= 3"
+    >
+      Add to comparison
+    </button>
+  </div>
+
+  <div class="default-city-container">
+    <button (click)="saveAsDefaultCity()">Set as default city</button>
+    @if(settings.defaultCity()?.name === city()?.name) {
+    <p>This is your default city</p>
+    }
+  </div>
+
+  @if(currentWeather()) {
+  <div class="weather-info card">
+    <p>
+      Temperature: {{ currentWeather()?.temperature
+      }}{{ settings.unit() === 'celsius' ? '°C' : '°F' }}
+    </p>
+    <p>Wind: {{ currentWeather()?.windSpeed }}m/s</p>
+    <p>Humidity: {{ currentWeather()?.humidity }}%</p>
+    <p>Pressure: {{ currentWeather()?.pressure }} hPa</p>
+    <p>Description: {{ currentWeather()?.description }}</p>
+  </div>
+  } @if(currentWeather()) {
+  <h3>Reccommendations:</h3>
+  <p>{{ reccommendationToWheather(currentWeather()!) }}</p>
+  } @if(nearbyCities().length) {
+  <h3>Hearby big cities (within 300km)</h3>
+  <ul>
+    @for(city of nearbyCities(); track $index) {
+    <li>{{ city.name }} - {{ city.distanceKm }} km</li>
+    }
+  </ul>
+  }
+
+  <div class="section">
+    <h3>Forecast (5 days)</h3>
+    @if(forecast().length) {
+    <div class="forecast-grid">
+      @for(day of forecast(); track $index) {
+      <div class="forecast-card">
+        <div class="forecast-date">
+          {{ day.date | date : 'EEE, dd MMM' }}
+        </div>
+
+        <img [src]="weatherImgLink + day.icon + '@2x.png'" alt="weather icon" />
+
+        <div class="forecast-temperature">
+          <span
+            >Max {{ day.max_temperature }}{{ settings.unit() === 'celsius' ? '°C' : '°F' }}</span
+          >
+          <span
+            >Min {{ day.min_temperature }}{{ settings.unit() === 'celsius' ? '°C' : '°F' }}</span
+          >
+        </div>
+
+        <div class="forecast-meta">
+          <span>💧 {{ day.humidity }}% </span>
+          <span>🌬 {{ day.wind }} m/s </span>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <h3>
+    Weather history (last 5 days)
+    <div class="history-grid">
+      @for(day of historyWeather(); track day.date) {
+      <div class="history-weather-card">
+        <p>{{ day.date }}</p>
+        <p>Max t: {{ day.maxTemp }}{{ settings.unit() === 'celsius' ? '°C' : '°F' }}</p>
+        <p>Min t: {{ day.minTemp }}{{ settings.unit() === 'celsius' ? '°C' : '°F' }}</p>
+      </div>
+      }
+    </div>
+  </h3>
+
+  <app-sunrise-sunset [lat]="lat" [lon]="lon"></app-sunrise-sunset>
+  <app-currency-rates [countryCode]="countryCode()"></app-currency-rates>
+
+  <div class="metric-buttons">
+    <button (click)="metric.set(WeatherMetric.Temperature)">Temperature</button>
+    <button (click)="metric.set(WeatherMetric.Precipitation)">Precipitation</button>
+  </div>
+  <app-one-city-chart [data]="chartData()" [metric]="metric()" />
+</div>

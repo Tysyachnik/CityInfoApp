@@ -1,0 +1,24 @@
+<div class="auth-container card">
+  <h2>{{ 'login.title' | translate }}</h2>
+
+  <form [formGroup]="loginUserData" (ngSubmit)="submitLogin()">
+    <app-input-control
+      formControlName="email"
+      [label]="'login.email' | translate"
+    ></app-input-control>
+    <app-input-control
+      formControlName="password"
+      [label]="'login.password' | translate"
+    ></app-input-control>
+    <button type="submit" class="btn primary">{{ 'login.title' | translate }}</button>
+  </form>
+
+  <p>
+    {{ 'login.haveNoAccount' | translate }}
+    <a routerLink="/auth/register">{{ 'login.registration' | translate }}</a>
+  </p>
+
+  @if(errorLogin()) {
+  <p>{{ 'login.invalidLoginData' | translate }}</p>
+  }
+</div>
