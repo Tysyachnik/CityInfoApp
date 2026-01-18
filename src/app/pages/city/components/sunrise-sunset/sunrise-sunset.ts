@@ -19,14 +19,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SunriseSunset implements OnChanges {
-  lat = input<number>();
-  lon = input<number>();
+  lat = input<number | null>(null);
+  lon = input<number | null>(null);
 
   sunrise = signal<string | null>(null);
   sunset = signal<string | null>(null);
   private destroyRef = inject(DestroyRef);
-
-  constructor(private sunRiseSet: SunriseSunsetServise) {}
+  private sunRiseSet = inject(SunriseSunsetServise);
 
   ngOnChanges() {
     const lat = this.lat();

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { FavoritesCities } from './favorites-cities';
+import { FavoritesCities } from './favorites-cities.service';
 
 describe('FavoritesCities', () => {
   let service: FavoritesCities;

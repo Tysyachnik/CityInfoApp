@@ -18,8 +18,7 @@ export class WeatherService {
   private apiKey = '54c876c9b4774cd239174f871e625aac';
   private apiHistoryUrl = 'https://archive-api.open-meteo.com/v1/archive';
   private settings = inject(SettingsService);
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   searchCity(query: string) {
     return this.http.get<SearchCityResults[]>(`${this.apiUrl}/geo/1.0/direct`, {

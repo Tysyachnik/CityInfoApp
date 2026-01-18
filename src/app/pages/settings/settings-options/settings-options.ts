@@ -20,8 +20,7 @@ export class SettingsOptions {
   settings = inject(SettingsService);
 
   private cityStore = inject(SelectedCityStore);
-
-  constructor(private router: Router) {}
+  private router = inject(Router);
 
   changeTheme(theme: string) {
     this.settings.setTheme(theme as Theme);

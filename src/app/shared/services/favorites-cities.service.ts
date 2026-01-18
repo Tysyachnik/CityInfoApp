@@ -9,8 +9,8 @@ const STORAGE_KEY = 'favorites';
   providedIn: 'root',
 })
 export class FavoritesCities {
-  favorites = computed(() => this._favorites());
-  private _favorites = signal<Favorites[]>(storage.getData<Favorites[]>(STORAGE_KEY, []));
+  favorites = computed(() => this.favoritesSignal());
+  private favoritesSignal = signal<Favorites[]>(storage.getData<Favorites[]>(STORAGE_KEY, []));
 
   addToFavorites(city: City) {
     if (this.isFavorite(city)) return;
@@ -20,23 +20,23 @@ export class FavoritesCities {
         ...city,
         addedAt: Date.now(),
       },
-      ...this._favorites(),
+      ...this.favoritesSignal(),
     ];
 
-    this._favorites.set(updated);
+    this.favoritesSignal.set(updated);
     storage.setData(STORAGE_KEY, updated);
   }
 
   removeFromFavs(city: City) {
-    const updated = this._favorites().filter(
-      (elem) => elem.lat !== city.lat || elem.lon !== city.lon
+    const updated = this.favoritesSignal().filter(
+      (elem) => elem.lat !== city.lat || elem.lon !== city.lon,
     );
 
-    this._favorites.set(updated);
+    this.favoritesSignal.set(updated);
     storage.setData(STORAGE_KEY, updated);
   }
 
   isFavorite(city: City): boolean {
-    return this._favorites().some((elem) => elem.lat === city.lat && elem.lon === city.lon);
+    return this.favoritesSignal().some((elem) => elem.lat === city.lat && elem.lon === city.lon);
   }
 }

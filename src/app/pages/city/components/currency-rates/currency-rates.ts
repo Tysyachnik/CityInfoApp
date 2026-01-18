@@ -5,13 +5,13 @@ import {
   DestroyRef,
   inject,
   input,
-  OnChanges,
-  signal,
+  resource,
 } from '@angular/core';
 import { CurrencyService } from '../../services/currency-service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { COUNTRY_TO_CURRENCY } from '../../../../shared/constants/country-to-currency.const';
 import { MAIN_CURRENCIES } from '../../../../shared/constants/main-currencies.const';
+import { EMPTY, firstValueFrom } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-currency-rates',
@@ -21,12 +21,29 @@ import { MAIN_CURRENCIES } from '../../../../shared/constants/main-currencies.co
   styleUrl: './currency-rates.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CurrencyRates implements OnChanges {
+export class CurrencyRates {
   countryCode = input<string>('');
-  rates = signal<Record<string, number>>({});
   mainCurrencies = MAIN_CURRENCIES;
+  baseCurrency = computed(() => {
+    const country = this.countryCode();
+    if (!country) return 'EUR';
+
+    return COUNTRY_TO_CURRENCY[country] ?? 'EUR';
+  });
+
+  ratesResource = resource({
+    params: () => {
+      const code = this.baseCurrency();
+      return code;
+    },
+    loader: ({ params }) => firstValueFrom(this.currency.ratesInfo(params)),
+  });
+
   filteredRates = computed(() => {
-    const rates = this.rates();
+    const ratesData = this.ratesResource.value();
+    if (!ratesData) return [];
+
+    const rates = ratesData.rates;
 
     return this.mainCurrencies
       .filter((code) => rates[code] !== undefined)
@@ -36,21 +53,5 @@ export class CurrencyRates implements OnChanges {
       }));
   });
 
-  private destroyRef = inject(DestroyRef);
-
-  constructor(private currency: CurrencyService) {}
-
-  ngOnChanges() {
-    const country = this.countryCode();
-    if (!country) return;
-
-    const baseCurrency = COUNTRY_TO_CURRENCY[country] ?? 'EUR';
-
-    this.currency
-      .ratesInfo(baseCurrency)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => {
-        this.rates.set(res.rates);
-      });
-  }
+  private currency = inject(CurrencyService);
 }

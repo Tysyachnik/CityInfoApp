@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { InputControl } from '../../../../shared/controls/input-control/input-control';
 import {
   FormControl,
@@ -6,10 +6,12 @@ import {
   Validators,
   ɵInternalFormsSharedModule,
   ReactiveFormsModule,
+  FormBuilder,
 } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { LoginForm } from '../../../../shared/interfaces/login-form.interface';
 
 @Component({
   selector: 'app-auth-login',
@@ -25,20 +27,34 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
   styleUrl: './auth-login.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AuthLogin {
-  loginUserData = new FormGroup({
-    email: new FormControl<string>('', [Validators.required, Validators.email]),
-    password: new FormControl<string>('', Validators.required),
-  });
+export class AuthLogin implements OnInit {
+  loginUserData = this.initializeForm();
   errorLogin = signal<Boolean>(false);
 
-  constructor(private auth: AuthService, private router: Router) {}
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
+
+  ngOnInit(): void {
+    this.initializeForm();
+  }
 
   submitLogin() {
-    const { email, password } = this.loginUserData.value;
-    const successLogin = this.auth.login(email!, password!);
+    if (!this.loginUserData) return;
+    const { email, password } = this.loginUserData.getRawValue();
+    const successLogin = this.auth.login(email, password);
     this.errorLogin.set(!successLogin);
 
     if (successLogin) this.router.navigate(['/search']);
+  }
+
+  private initializeForm(): FormGroup<LoginForm> {
+    return this.fb.group({
+      email: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.email],
+      }),
+      password: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
+    }) as FormGroup<LoginForm>;
   }
 }

@@ -18,7 +18,7 @@ export class HistorySearching {
   historyService = inject(SearchHistory);
   history = this.historyService.history;
 
-  constructor(private router: Router) {}
+  private router = inject(Router);
 
   openCity(city: SearchHistoryItem) {
     this.router.navigate(['/city'], {

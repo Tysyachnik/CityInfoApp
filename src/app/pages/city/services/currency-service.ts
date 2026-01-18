@@ -14,7 +14,7 @@ export class CurrencyService {
       this.baseUrl,
       {
         params: { base },
-      }
+      },
     );
   }
 }

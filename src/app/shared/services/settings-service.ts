@@ -12,18 +12,18 @@ const STORAGE_KEY = 'app-settings';
   providedIn: 'root',
 })
 export class SettingsService {
-  unit = computed(() => this._settings().tempUnits);
-  theme = computed(() => this._settings().theme);
-  settings = computed(() => this._settings());
-  defaultCity = computed(() => this._settings().defaultCity);
+  unit = computed(() => this.settingsSignal().tempUnits);
+  theme = computed(() => this.settingsSignal().theme);
+  settings = computed(() => this.settingsSignal());
+  defaultCity = computed(() => this.settingsSignal().defaultCity);
 
-  private _settings = signal<UserSettings>(
+  private settingsSignal = signal<UserSettings>(
     storage.getData<UserSettings>(STORAGE_KEY, {
       theme: 'light',
       tempUnits: 'celsius',
       defaultCity: undefined,
       language: 'en',
-    })
+    }),
   );
 
   setUnit(tempUnits: TemperatureUnit) {
@@ -47,8 +47,8 @@ export class SettingsService {
   }
 
   private updateSettings(partial: Partial<UserSettings>) {
-    const updated = { ...this._settings(), ...partial };
-    this._settings.set(updated);
+    const updated = { ...this.settingsSignal(), ...partial };
+    this.settingsSignal.set(updated);
     storage.setData(STORAGE_KEY, updated);
   }
 }
