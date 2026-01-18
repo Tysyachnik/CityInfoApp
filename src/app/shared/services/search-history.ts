@@ -9,23 +9,23 @@ const MAX_ITEMS = 10;
   providedIn: 'root',
 })
 export class SearchHistory {
-  history = computed(() => this._history());
-  private _history = signal<SearchHistoryItem[]>(
-    storage.getData<SearchHistoryItem[]>(STORAGE_KEY, [])
+  history = computed(() => this.historySignal());
+  private historySignal = signal<SearchHistoryItem[]>(
+    storage.getData<SearchHistoryItem[]>(STORAGE_KEY, []),
   );
 
   addToHistory(item: SearchHistoryItem) {
-    const filtred = this._history().filter(
-      (elem) => elem.lat !== item.lat || elem.lon !== item.lon
+    const filtred = this.historySignal().filter(
+      (elem) => elem.lat !== item.lat || elem.lon !== item.lon,
     );
 
     const updated = [item, ...filtred].slice(0, MAX_ITEMS);
 
-    this._history.set(updated);
+    this.historySignal.set(updated);
   }
 
   clearHistory() {
-    this._history.set([]);
+    this.historySignal.set([]);
     storage.setData(STORAGE_KEY, []);
   }
 }

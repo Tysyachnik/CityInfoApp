@@ -1,9 +1,16 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { Router, RouterLink } from '@angular/router';
 import { InputControl } from '../../../../shared/controls/input-control/input-control';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { RegistrationForm } from '../../../../shared/interfaces/registration-form.interface';
 
 @Component({
   selector: 'app-auth-registration',
@@ -14,20 +21,29 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthRegistration {
-  registrUserData = new FormGroup({
-    email: new FormControl<string>('', [Validators.required, Validators.email]),
-    password: new FormControl<string>('', Validators.required),
-  });
-
+  registrUserData = this.initializeForm();
   errorRegistr = signal<Boolean>(false);
 
-  constructor(private auth: AuthService, private router: Router) {}
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private fb = inject(FormBuilder);
 
   submitRegistration() {
-    const { email, password } = this.registrUserData.value;
-    const successRegistr = this.auth.register(email!, password!);
+    if (!this.registrUserData) return;
+    const { email, password } = this.registrUserData.getRawValue();
+    const successRegistr = this.auth.register(email, password);
     this.errorRegistr.set(!successRegistr);
 
     if (successRegistr) this.router.navigate(['/search']);
+  }
+
+  private initializeForm(): FormGroup<RegistrationForm> {
+    return this.fb.group({
+      email: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.email],
+      }),
+      password: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
+    }) as FormGroup<RegistrationForm>;
   }
 }

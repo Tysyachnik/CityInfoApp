@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
 
 @Injectable({
@@ -7,8 +7,7 @@ import { map } from 'rxjs';
 })
 export class SunriseSunsetServise {
   private baseUrl = 'https://api.sunrise-sunset.org/json';
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   sunriseSunsetInfo(
     lat: number,

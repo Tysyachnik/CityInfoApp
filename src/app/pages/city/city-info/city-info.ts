@@ -5,6 +5,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  resource,
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -22,11 +23,14 @@ import { WeatherMetric } from '../../../shared/enums/weather-metrics.enum';
 import { HistoryWeather } from '../../../shared/interfaces/history-weather.interface';
 import { calcDistanceKm } from '../../../shared/utilits/calc-distance-km.util';
 import { SelectedCityStore } from '../../../shared/services/selected-city-store';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CurrencyRates } from '../components/currency-rates/currency-rates';
 import { SunriseSunset } from '../components/sunrise-sunset/sunrise-sunset';
 import { WeatherTheme } from '../../../shared/types/weather-theme.type';
 import { mapWeatherToTheme } from '../../../shared/utilits/mapWeatherToTheme.util';
+import { firstValueFrom, map, of, take } from 'rxjs';
+import { NearbyCity } from '../../../shared/interfaces/nearby-city.interface';
+import { TemperatureUnit } from '../../../shared/types/unit.type';
 
 const NEARBY_RADIUS_KM = 300;
 
@@ -40,38 +44,124 @@ const NEARBY_RADIUS_KM = 300;
 })
 export class CityInfo {
   cityName: string = '';
-  lat: number;
-  lon: number;
-  currentWeather = signal<CurrentWeather | null>(null);
-  forecast = signal<DailyForecast[]>([]);
-  historyWeather = signal<HistoryWeather[]>([]);
+  lat = signal<number>(1);
+  lon = signal<number>(1);
+  currentWeather = resource({
+    params: () => {
+      const lat = this.lat();
+      const lon = this.lon();
+
+      return {
+        lat,
+        lon,
+        unit: this.settings.unit(),
+      };
+    },
+    loader: async ({ params }) => {
+      return firstValueFrom(this.weather.getWeather(params.lat, params.lon));
+    },
+  });
+  forecast = resource({
+    params: () => {
+      const lat = this.lat();
+      const lon = this.lon();
+      return {
+        lat,
+        lon,
+        unit: this.settings.unit(),
+      };
+    },
+    loader: async ({ params }) => {
+      return firstValueFrom(this.weather.getForecast(params.lat, params.lon));
+    },
+  });
   favorites = inject(FavoritesCities);
   comparisonCities = inject(CityComparison);
   settings = inject(SettingsService);
   cityStore = inject(SelectedCityStore);
+  historyWeather = resource({
+    params: () => {
+      const lat = this.lat();
+      const lon = this.lon();
+      if (lat == null || lon == null) return;
+      return {
+        lat,
+        lon,
+      };
+    },
+    loader: async ({ params }) => {
+      return firstValueFrom(this.weather.getHistoryWeather(params.lat, params.lon));
+    },
+  });
   countryCode = computed(() => {
-    const weather = this.currentWeather();
+    const weather = this.currentWeather.value();
     return weather?.country ?? '';
   });
-  nearbyCities = computed(() => this.cityStore.nearbyCities());
-  chartData = computed(() => [
-    {
-      name: this.metric() === WeatherMetric.Temperature ? 'Temperature' : 'Precipitation',
-      series: this.forecast().map((day) => ({
-        name: day.date,
-        value:
-          this.metric() === WeatherMetric.Temperature ? day.max_temperature : day.precipitation,
-      })),
+  nearbyCitiesResource = resource({
+    params: () => {
+      const base = this.cityStore.selectedCity();
+      if (!base) return;
+
+      return {
+        country: base.country,
+        state: base.state,
+        lat: base.lat,
+        lon: base.lon,
+      };
     },
-  ]);
+    loader: async ({ params }) => {
+      if (!params) return [];
+
+      return firstValueFrom(
+        this.weather.searchCitiesByCountryAndState(params.country, params.state).pipe(
+          take(1),
+          map((cities) =>
+            cities
+              .map((city) => ({
+                ...city,
+                distanceKm: Math.round(calcDistanceKm(params.lat, params.lon, city.lat, city.lon)),
+              }))
+              .filter(
+                (city) =>
+                  city.distanceKm > 0 &&
+                  city.distanceKm < NEARBY_RADIUS_KM &&
+                  city.country === params.country,
+              ),
+          ),
+        ),
+      );
+    },
+  });
+  nearbyCities = computed(() => this.nearbyCitiesResource.value() ?? []);
+  chartData = computed(() => {
+    const forecast = this.forecast.value();
+    const metric = this.metric();
+    if (!forecast) {
+      return [];
+    }
+
+    return [
+      {
+        name: metric === WeatherMetric.Temperature ? 'Temperature' : 'Precipitation',
+        series: forecast.map((day) => ({
+          name: day.date,
+          value: metric === WeatherMetric.Temperature ? day.max_temperature : day.precipitation,
+        })),
+      },
+    ];
+  });
   city = computed<City | null>(() => {
-    const weather = this.currentWeather();
+    const weather = this.currentWeather.value();
     if (!weather) return null;
+
+    const lat = this.lat();
+    const lon = this.lon();
+    if (lat == null || lon == null) return null;
 
     return {
       name: this.cityName,
-      lat: this.lat,
-      lon: this.lon,
+      lat,
+      lon,
       country: weather.country,
     };
   });
@@ -80,83 +170,64 @@ export class CityInfo {
     return city ? this.favorites.isFavorite(city) : false;
   });
   weatherTheme = computed<WeatherTheme>(() => {
-    const weather = this.currentWeather();
+    const weather = this.currentWeather.value();
     if (!weather) return 'weather-default';
 
     return mapWeatherToTheme(weather.main);
+  });
+  wheatherRecomendation = computed(() => {
+    const weather = this.currentWeather.value();
+    if (!weather) return null;
+
+    if (weather.temperature < 0) return 'It is cold now. Wear warm clothes';
+    if (weather.temperature > 30) return 'Hot temperature. Stay hydrated';
+    if (weather.windSpeed > 10) return 'Be careful. Strong wind today';
+    return 'Weather is comfortable. Enjoy';
   });
 
   weatherImgLink: string = 'https://openweathermap.org/img/wn/';
   metric = signal<WeatherMetric>(WeatherMetric.Temperature);
   WeatherMetric = WeatherMetric;
-  private destroyRef = inject(DestroyRef);
 
-  constructor(
-    private route: ActivatedRoute,
-    private weather: WeatherService,
-    private history: SearchHistory
-  ) {
+  private historyAdded = signal(false);
+  private nearbySetted = signal(false);
+  private route = inject(ActivatedRoute);
+  private weather = inject(WeatherService);
+  private history = inject(SearchHistory);
+
+  constructor() {
     this.cityName = this.route.snapshot.queryParamMap.get('name')!;
-    this.lat = Number(this.route.snapshot.queryParamMap.get('lat'));
-    this.lon = Number(this.route.snapshot.queryParamMap.get('lon'));
+    const lat = Number(this.route.snapshot.queryParamMap.get('lat'));
+    const lon = Number(this.route.snapshot.queryParamMap.get('lon'));
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+    this.lat.set(lat);
+    this.lon.set(lon);
 
     effect(() => {
-      const unit = this.settings.unit();
+      const weather = this.currentWeather.value();
+      const lat = this.lat();
+      const lon = this.lon();
+      if (!weather || this.historyAdded()) return;
 
-      this.weather
-        .getWeather(this.lat, this.lon)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((res) => {
-          this.currentWeather.set(res);
+      this.history.addToHistory({
+        name: this.cityName,
+        country: weather.country,
+        lat,
+        lon,
+        timestamp: Date.now(),
+      });
 
-          this.history.addToHistory({
-            name: this.cityName,
-            country: res.country,
-            lat: this.lat,
-            lon: this.lon,
-            timestamp: Date.now(),
-          });
-        });
-
-      this.weather
-        .getForecast(this.lat, this.lon)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((res) => {
-          this.forecast.set(res);
-        });
+      this.historyAdded.set(true);
     });
 
     effect(() => {
-      this.weather
-        .getHistoryWeather(this.lat, this.lon)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((res) => {
-          this.historyWeather.set(res);
-        });
-    });
+      const cities = this.nearbyCitiesResource.value();
+      if (!cities || this.nearbySetted()) return;
 
-    effect(() => {
-      const base = this.cityStore.selectedCity();
-      if (!base) return;
-
-      this.weather
-        .searchCitiesByCountryAndState(base.country, base.state)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((cities) => {
-          const nearby = cities
-            .map((city) => ({
-              ...city,
-              distanceKm: Math.round(calcDistanceKm(base.lat, base.lon, city.lat, city.lon)),
-            }))
-            .filter(
-              (city) =>
-                city.distanceKm > 0 &&
-                city.distanceKm < NEARBY_RADIUS_KM &&
-                city.country === base.country
-            );
-
-          this.cityStore.nearbyCities.set(nearby);
-        });
+      this.cityStore.nearbyCities.set(cities);
+      this.nearbySetted.set(true);
     });
   }
 
@@ -172,18 +243,18 @@ export class CityInfo {
   }
 
   addToComparisonCities() {
-    this.comparisonCities.addCity({
-      city: { name: this.cityName, lat: this.lat, lon: this.lon, country: '' },
-      current: this.currentWeather(),
-      forecast: this.forecast(),
-    });
-  }
+    const current = this.currentWeather.value();
+    const forecast = this.forecast.value();
+    const lat = this.lat();
+    const lon = this.lon();
+    if (!current || !forecast) return;
+    if (lat == null || lon == null) return;
 
-  reccommendationToWheather(weather: CurrentWeather): string {
-    if (weather.temperature < 0) return 'It is cold now. Wear warm clothes';
-    if (weather.temperature > 30) return 'Hot temperature. Stay hydrated';
-    if (weather.windSpeed > 10) return 'Be careful. Strong wind today';
-    return 'Weather is comfortable. Enjoy';
+    this.comparisonCities.addCity({
+      city: { name: this.cityName, lat, lon, country: '' },
+      current,
+      forecast,
+    });
   }
 
   saveAsDefaultCity() {

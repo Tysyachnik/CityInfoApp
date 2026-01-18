@@ -18,7 +18,7 @@
     <a routerLink="/auth/register">{{ 'login.registration' | translate }}</a>
   </p>
 
-  @if(errorLogin()) {
-  <p>{{ 'login.invalidLoginData' | translate }}</p>
+  @if (errorLogin()) {
+    <p>{{ 'login.invalidLoginData' | translate }}</p>
   }
 </div>

@@ -45,8 +45,8 @@ export class SearchCity {
 
   private cityStore = inject(SelectedCityStore);
   private destroyRef = inject(DestroyRef);
-
-  constructor(private weather: WeatherService, private router: Router) {}
+  private weather = inject(WeatherService);
+  private router = inject(Router);
 
   searchCity(cityQuery: string) {
     if (cityQuery.length < 3) {

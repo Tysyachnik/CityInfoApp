@@ -13,46 +13,48 @@ export const routes: Routes = [
 
   {
     path: 'search',
+    canMatch: [authGuard],
     loadComponent: () =>
       import('./pages/search/search-city/search-city').then((res) => res.SearchCity),
-    canActivate: [authGuard],
   },
 
   {
     path: 'favorites',
+    canMatch: [authGuard],
     loadComponent: () =>
       import('./pages/favoritesCities/choosed-favorites-cities/choosed-favorites-cities').then(
         (res) => res.ChoosedFavoritesCities
       ),
-    canActivate: [authGuard],
   },
 
   {
     path: 'history',
+    canMatch: [authGuard],
     loadComponent: () =>
       import('./pages/historySearching/history-searching/history-searching').then(
         (res) => res.HistorySearching
       ),
-    canActivate: [authGuard],
   },
 
   {
     path: 'settings',
+    canMatch: [authGuard],
     loadComponent: () =>
       import('./pages/settings/settings-options/settings-options').then(
         (res) => res.SettingsOptions
       ),
-    canActivate: [authGuard],
   },
 
   {
     path: 'city',
+    canMatch: [authGuard],
+    canActivate: [defaultCityGuard],
     loadComponent: () => import('./pages/city/city-info/city-info').then((res) => res.CityInfo),
-    canActivate: [authGuard, defaultCityGuard],
   },
 
   {
     path: 'compare',
+    canMatch: [authGuard],
     loadComponent: () =>
       import('./pages/comparingCities/compare-cities/compare-cities').then(
         (res) => res.CompareCities

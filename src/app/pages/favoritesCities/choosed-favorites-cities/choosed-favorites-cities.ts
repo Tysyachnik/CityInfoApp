@@ -65,7 +65,9 @@ export class ChoosedFavoritesCities {
     }
   );
 
-  constructor(private router: Router) {
+  private router = inject(Router);
+
+  constructor() {
     effect(() => {
       if (!this.favorites().length) {
         this.citiesWithWeather.set([]);

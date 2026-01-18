@@ -12,7 +12,7 @@ const MAX_CITIES = 3;
   providedIn: 'root',
 })
 export class CityComparison {
-  cities = computed(() => this._cities());
+  cities = computed(() => this.citiesSignal());
 
   chartData = computed(() => {
     return this.cities().map((city) => ({
@@ -39,27 +39,27 @@ export class CityComparison {
 
   metric = signal<CompareMertic>(CompareMertic.Temperature);
 
-  private _cities = signal<CityWeather[]>(storage.getData<CityWeather[]>(STORAGE_KEY, []));
+  private citiesSignal = signal<CityWeather[]>(storage.getData<CityWeather[]>(STORAGE_KEY, []));
   private settings = inject(SettingsService);
 
   addCity(city: CityWeather) {
-    const exists = this._cities().some((elem) => elem.city.name === city.city.name);
+    const exists = this.citiesSignal().some((elem) => elem.city.name === city.city.name);
     if (exists) return;
-    if (this._cities().length >= MAX_CITIES) return;
+    if (this.citiesSignal().length >= MAX_CITIES) return;
 
-    const updated = [...this._cities(), city];
-    this._cities.set(updated);
+    const updated = [...this.citiesSignal(), city];
+    this.citiesSignal.set(updated);
     storage.setData(STORAGE_KEY, updated);
   }
 
   removeCity(city: CityWeather) {
-    const updated = this._cities().filter((elem) => elem.city.name !== city.city.name);
-    this._cities.set(updated);
+    const updated = this.citiesSignal().filter((elem) => elem.city.name !== city.city.name);
+    this.citiesSignal.set(updated);
     storage.setData(STORAGE_KEY, updated);
   }
 
   clearCities() {
-    this._cities.set([]);
+    this.citiesSignal.set([]);
     storage.setData(STORAGE_KEY, []);
   }
 
